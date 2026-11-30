@@ -1,4 +1,4 @@
-# [Nama Aplikasi] - Desktop Overlay Task, Time Tracker & Group Study Manager
+# Blum ada namanya
 
 Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang dapat melayang di atas jendela aplikasi lain / *always-on-top*) untuk membantu mahasiswa memecah tugas besar menjadi subtugas terjadwal, menjaga fokus dengan teknik Pomodoro, melatih akurasi estimasi waktu pengerjaan, serta memantau kontribusi kerja kelompok secara transparan.
 
