@@ -97,7 +97,7 @@ Aplikasi manajemen tugas kuliah berbasis **Desktop Overlay** (*always-on-top* & 
 | ----- | ----- | ----- | ----- | 
 | **\[Nama Anggota A\]** | Data & Auto-Scheduler | `database.py`, `scheduler.py` | Skema data, CRUD, pemecah tugas otomatis, filter prioritas, & form input cepat | 
 | **\[Nama Anggota B\]** | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` | Timer Pomodoro, pencatatan waktu aktual, kalkulasi koefisien meleset, & UI fokus | 
-| **\Danish Irham Aulia - 2606859042\** | Group Mode, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` | Papan kontribusi kelompok, laporan mingguan, grafik analitik, integrasi PyWebView overlay, & dokumentasi | 
+| **Danish Irham Aulia - 2606859042** | Group Mode, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` | Papan kontribusi kelompok, laporan mingguan, grafik analitik, integrasi PyWebView overlay, & dokumentasi | 
 
 ### Detail Tanggung Jawab
 
