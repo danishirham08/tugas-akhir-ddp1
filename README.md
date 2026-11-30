@@ -25,25 +25,6 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 
 ---
 
-## Struktur Proyek
-
-```text
-├── app.py              # Entry point PyWebView, konfigurasi window overlay, & jembatan API Python-JS
-├── database.py         # Skema penyimpanan data & operasi CRUD (SQLite/JSON)
-├── scheduler.py        # Algoritma pemecah tugas, deadline antara, & filter prioritas
-├── pomodoro.py         # Fitur Timer Pomodoro & pencatatan waktu aktual ke database
-├── estimator.py        # Algoritma Estimation Coach & perhitungan koefisien meleset
-├── group_report.py     # Papan kontribusi kelompok, laporan mingguan, & grafik analitik
-├── ui/
-│   ├── index.html      # Struktur halaman antarmuka desktop overlay
-│   ├── style.css       # Styling tampilan transparan/overlay dan komponen UI
-│   └── script.js       # Interaksi frontend dan pemanggilan fungsi backend Python
-├── requirements.txt    # Daftar dependensi library Python
-└── README.md           # Dokumentasi proyek
-```
-
----
-
 ## Cara Instalasi dan Menjalankan Aplikasi
 
 1. **Clone repositori ini:**
