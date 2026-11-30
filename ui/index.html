@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Overlay</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="overlay-card">
+    <!-- Area Header yang Bisa Digeser (Drag) -->
+    <header class="titlebar pywebview-drag-region">
+      <span class="app-title">⚡ Focus Overlay</span>
+      <div class="window-controls">
+        <button id="btn-pin" class="icon-btn active" title="Toggle Always on Top">📌</button>
+        <button id="btn-close" class="icon-btn close" title="Tutup">✕</button>
+      </div>
+    </header>
+
+    <!-- Widget Pomodoro (Bagian Anggota B) -->
+    <section class="pomodoro-box">
+      <div class="timer-display" id="timer">25:00</div>
+      <div class="timer-actions">
+        <button id="btn-start" class="btn-primary">Mulai Fokus</button>
+        <button id="btn-reset" class="btn-secondary">Reset</button>
+      </div>
+    </section>
+
+    <!-- Daftar 3 Prioritas Hari Ini (Bagian Anggota A) -->
+    <section class="task-section">
+      <h3>3 Prioritas Hari Ini</h3>
+      <ul id="task-list" class="task-list">
+        <!-- Diisi otomatis oleh JavaScript dari Python -->
+      </ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -75,11 +75,11 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 
 ## Pembagian Tugas Tim
 
-| Anggota | Nama dan NPM | Peran | Modul / File |
-| :--- | :--- | :--- | :--- |
-| Anggota A | Chandra Budiman - 2606748093 | Data & Auto-Scheduler | `database.py`, `scheduler.py` |
-| Anggota B | Vyanoce N Sihaloho - 2606888585 | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` |
-| Anggota C | Danish Irham Aulia - 2606859042 | Group Mode, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` |
+| Nama dan NPM | Peran | Modul / File |
+| :--- | :--- | :--- |
+| Chandra Budiman - 2606748093 | Data & Auto-Scheduler | `database.py`, `scheduler.py` |
+| Vyanoce N Sihaloho - 2606888585 | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` |
+| Danish Irham Aulia - 2606859042 | Group Mode, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` |
 
 ### Detail Tanggung Jawab
 
