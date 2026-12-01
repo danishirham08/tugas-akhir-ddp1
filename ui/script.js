@@ -3,6 +3,13 @@ window.addEventListener('pywebviewready', async () => {
   await loadPriorities();
 });
 
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'F5' || (e.ctrlKey && e.key.toLowerCase() === 'r')) {
+    e.preventDefault();
+    location.reload();
+  }
+});
+
 async function loadPriorities() {
   const tasks = await window.pywebview.api.get_priorities();
   const listEl = document.getElementById('task-list');
