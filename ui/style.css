@@ -17,7 +17,7 @@ html, body {
     background-color: #14141b;
     color: #f4f4f6;
     border: 1px solid #272732;
-    padding: 0 16px 14px 16px; 
+    padding: 0 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -36,6 +36,7 @@ html, body {
     cursor: grab;
     padding: 14px 0 10px 0;
     border-bottom: 1px solid #272732;
+    flex-shrink: 0;
 }
 
 .app-title {
@@ -156,8 +157,10 @@ button {
     padding-top: 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     position: sticky;
-    bottom: 10px;
-    background: rgba(24, 24, 32, 0.94);
+    z-index: 10;
+    bottom: 0px;
+    padding-bottom: 10px;
+    background: #14141b;
 }
 
 .btn-add{
@@ -202,4 +205,168 @@ button {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #6e1c1c;
+}
+
+/* music card */
+
+
+.music-card {
+    width: 100%;
+    background-color: #18181d;
+    border: 1px solid #2b2b33;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0; /* Mencegah card gepeng saat daftar tugas penuh */
+    transition: border-color 0.2s ease;
+}
+
+.music-card:hover {
+  border-color: #3f3f4a;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: #202027;
+  border-bottom: 1px solid #2b2b33;
+}
+
+.track-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.track-thumb-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: rgba(185, 28, 28, 0.14);
+  border: 1px solid rgba(185, 28, 28, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.track-icon {
+  height: 18px;
+  width: 18px;
+  color: #ef4444;
+}
+
+.track-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.track-details {
+  margin-left: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.track-title {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f4f4f6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.control-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.control-btn:active {
+  transform: scale(0.94);
+}
+
+.control-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.play-btn {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
+.play-btn:hover {
+  background-color: #dc2626;
+}
+
+.skip-btn {
+  background-color: #2b2b33;
+  color: #e5e7eb;
+}
+
+.skip-btn:hover {
+  background-color: #3a3a45;
+  color: #ffffff;
+}
+
+.progress-container {
+  position: relative;
+  margin: 12px 14px 6px 14px;
+  height: 5px;
+  background-color: #2b2b33;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background-color: #b91c1c;
+  border-radius: 999px;
+  transition: width 0.4s linear;
+}
+
+.progress-time {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px 11px 14px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: #9ca3af;
+}
+
+.hidden {
+  display: none !important;
 }

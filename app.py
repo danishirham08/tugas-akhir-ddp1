@@ -5,6 +5,8 @@ import webview
 import database
 import scheduler
 
+import media_player
+
 
 class BridgeAPI:
 
@@ -83,6 +85,14 @@ class BridgeAPI:
             daftar_subtugas_input=daftar_subtugas,
         )
         return {"status": "ok", "task": tugas_baru}
+
+    # media player
+
+    def get_now_playing(self):
+        return media_player.get_now_playing()
+
+    def control_media(self, action):
+        return media_player.control_media(action)
 
 
 if __name__ == "__main__":

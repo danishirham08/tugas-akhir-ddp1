@@ -1,6 +1,8 @@
 // Tunggu sampai jembatan Python (pywebview.api) siap digunakan
 window.addEventListener('pywebviewready', async () => {
   await loadPriorities();
+  await updateMediaPlayer();
+  setInterval(updateMediaPlayer, 1000);
 });
 
 window.addEventListener('keydown', (e) => {
@@ -71,4 +73,78 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   secondsLeft = 25 * 60;
   updateTimerDisplay();
   document.getElementById('btn-start').textContent = 'Mulai Fokus';
+});
+
+// function music card
+
+function formatMediaTime(seconds) {
+  if (!seconds || seconds <= 0) return '00:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+async function updateMediaPlayer() {
+  const data = await window.pywebview.api.get_now_playing();
+  const titleEl = document.getElementById('media-title');
+  const artistEl = document.getElementById('media-artist');
+  const coverEl = document.getElementById('media-cover');
+  const iconEl = document.getElementById('track-icon');
+  const iconPlay = document.getElementById('icon-play');
+  const iconPause = document.getElementById('icon-pause');
+  const progressEl = document.getElementById('media-progress');
+  const currentEl = document.getElementById('media-current');
+  const durationEl = document.getElementById('media-duration');
+
+  if (!data || !data.active) {
+    titleEl.textContent = 'Tidak ada media';
+    artistEl.textContent = 'Spotify / Browser';
+    coverEl.classList.add('hidden');
+    iconEl.classList.remove('hidden');
+    iconPlay.classList.remove('hidden');
+    iconPause.classList.add('hidden');
+    progressEl.style.width = '0%';
+    currentEl.textContent = '00:00';
+    durationEl.textContent = '--:--';
+    return;
+  }
+
+  titleEl.textContent = data.title;
+  artistEl.textContent = data.artist;
+
+  // Toggle ikon Play / Pause
+  iconPlay.classList.toggle('hidden', data.is_playing);
+  iconPause.classList.toggle('hidden', !data.is_playing);
+
+  // Tampilkan cover album jika ada, atau fallback ke ikon nada merah
+  if (data.thumbnail) {
+    coverEl.src = data.thumbnail;
+    coverEl.classList.remove('hidden');
+    iconEl.classList.add('hidden');
+  } else {
+    coverEl.classList.add('hidden');
+    iconEl.classList.remove('hidden');
+  }
+
+  // Update progress bar & durasi
+  if (data.duration > 0) {
+    const percent = Math.min(100, (data.position / data.duration) * 100);
+    progressEl.style.width = `${percent}%`;
+    currentEl.textContent = formatMediaTime(data.position);
+    durationEl.textContent = formatMediaTime(data.duration);
+  } else {
+    progressEl.style.width = '0%';
+    currentEl.textContent = '00:00';
+    durationEl.textContent = '--:--';
+  }
+}
+
+document.getElementById('btn-play').addEventListener('click', async () => {
+  await window.pywebview.api.control_media('toggle');
+  setTimeout(updateMediaPlayer, 250);
+});
+
+document.getElementById('btn-next').addEventListener('click', async () => {
+  await window.pywebview.api.control_media('next');
+  setTimeout(updateMediaPlayer, 350);
 });
