@@ -2,7 +2,8 @@ import json
 import os
 
 # Nama file JSON tempat menyimpan seluruh data tugas
-NAMA_FILE = "data_tugas.json"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+NAMA_FILE = os.path.join(BASE_DIR, "data_tugas.json")
 
 
 def load_tasks():

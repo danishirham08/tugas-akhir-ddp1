@@ -27,11 +27,6 @@ document.getElementById('btn-close').addEventListener('click', () => {
   window.pywebview.api.close_app();
 });
 
-document.getElementById('btn-pin').addEventListener('click', async (e) => {
-  const isPinned = await window.pywebview.api.toggle_pin();
-  e.target.classList.toggle('active', isPinned);
-});
-
 // Logika dasar Timer Pomodoro
 let secondsLeft = 25 * 60;
 let timerInterval = null;

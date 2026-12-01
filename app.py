@@ -99,7 +99,8 @@ if __name__ == "__main__":
         y=80,
         frameless=True,
         on_top=True,
-        transparent=True,
+        transparent=False,
+        background_color="#14141b",
         resizable=False,
     )
 
