@@ -6,7 +6,8 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 
 ## Fitur Utama
 
-* **Desktop Overlay Widget:** Jendela aplikasi ringan tanpa bingkai (*frameless*), dapat disematkan di atas aplikasi lain (*always-on-top*), serta mudah digeser di layar kerja.
+* **Desktop Overlay Widget:** Jendela aplikasi ringan tanpa bingkai (*frameless*), serta mudah digeser di layar kerja.
+* **Media Control:** Fitur mengontrol media yang diputar di background.
 * **Manajemen Tugas dan Auto-Scheduler:** Pengelolaan tugas (CRUD) berdasarkan mata kuliah dan jenis tugas, pemecah tugas otomatis lengkap dengan pembagian *deadline* antara, serta filter **"3 Prioritas Hari Ini"**.
 * **Timer Pomodoro dan Time Tracker:** Pengatur sesi fokus (20-45 menit) dan jeda istirahat yang otomatis mencatat durasi pengerjaan aktual ke database.
 * **Estimation Coach:** Menganalisis riwayat pengerjaan untuk menghitung *koefisien meleset* tiap jenis tugas dan memberikan rekomendasi estimasi waktu yang lebih realistis saat membuat tugas baru.
@@ -22,6 +23,7 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 * **Penyimpanan Data:** SQLite / JSON
 * **Visualisasi Data:** Plotly / Matplotlib / Chart.js
 * **Manipulasi Waktu:** Python `datetime`
+* **Media Player:** PIP `media.control`
 
 ---
 
@@ -60,7 +62,7 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 | :--- | :--- | :--- |
 | Chandra Budiman - 2606748093 | Data & Auto-Scheduler | `database.py`, `scheduler.py` |
 | Vyanoce N Sihaloho - 2606888585 | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` |
-| Danish Irham Aulia - 2606859042 | Group Mode, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` |
+| Danish Irham Aulia - 2606859042 | Group Mode, Media Player, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` |
 
 ### Detail Tanggung Jawab
 
@@ -81,9 +83,10 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 * Mendesain antarmuka halaman fokus dan indikator estimasi vs aktual.
 
 #### 3. Anggota C: Danish Irham Aulia (2606859042) — *Group Mode, Laporan & UI Utama*
-* **Modul:** `group_report.py`, `app.py`, `ui/`
+* **Modul:** `group_report.py`, `app.py`, `ui/`, `media_player.py`
 * Membangun **Papan Kontribusi Kelompok** (pembagian PIC, status, persentase kontribusi).
 * Membuat generator **Laporan Mingguan Otomatis** (tugas selesai, jam fokus, akurasi estimasi).
 * Membuat visualisasi grafik analitik menggunakan Plotly/Matplotlib atau Chart.js.
 * Mengintegrasikan seluruh modul Python dan tampilan HTML/CSS/JS ke jendela utama **PyWebView**.
+* Membuat fitur media player.
 * Menyusun dokumentasi `README.md` dan `requirements.txt` di GitHub.
