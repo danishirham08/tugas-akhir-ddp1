@@ -3,107 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Overla</title>
+  <title>Study Overlay</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="overlay-card">
+    <!-- Header Tetap (Selalu muncul di semua halaman) -->
     <header class="titlebar pywebview-drag-region">
-      <span class="app-title">Focus Overlay</span>
+      <span class="app-title" id="header-title">Focus Overlay</span>
       <div class="window-controls">
-        <button id="btn-close" class="icon-btn close" title="Tutup"> Close </button>
+        <button id="btn-close" class="icon-btn close" title="Tutup">Close</button>
       </div>
     </header>
 
-    <!-- Mini Media Player (Adapted Uiverse Card) -->
-    <section class="music-card" id="music-card">
-      <div class="card-header">
-        <div class="track-info">
-          <div class="track-thumb-wrap">
-            <!-- Ikon default saat lagu tidak punya cover -->
-            <svg
-              id="track-icon"
-              class="track-icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-            >
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-            <!-- Cover album otomatis muncul jika tersedia -->
-            <img id="media-cover" class="track-cover hidden" alt="Cover" />
-          </div>
+    <!-- HALAMAN 1: DASHBOARD UTAMA -->
+    <div id="view-main" class="view-container">
+      <!-- Widget Pomodoro -->
+      <section class="pomodoro-box">
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="timer-actions">
+          <button id="btn-start" class="btn-primary">Mulai Fokus</button>
+          <button id="btn-reset" class="btn-secondary">Reset</button>
+        </div>
+      </section>
 
-          <div class="track-details">
-            <span class="track-title" id="media-title">Tidak ada media</span>
-            <p class="track-artist" id="media-artist">Spotify / Browser</p>
+      <!-- Mini Media Player -->
+      <section class="music-card" id="music-card">
+        <div class="card-header">
+          <div class="track-info">
+            <div class="track-thumb-wrap">
+              <svg id="track-icon" class="track-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <img id="media-cover" class="track-cover hidden" alt="Cover" />
+            </div>
+            <div class="track-details">
+              <span class="track-title" id="media-title">Tidak ada media</span>
+              <p class="track-artist" id="media-artist">Spotify / Browser</p>
+            </div>
+          </div>
+          <div class="card-controls">
+            <button id="btn-play" class="control-btn play-btn" title="Play / Pause">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+              </svg>
+            </button>
+            <button id="btn-next" class="control-btn skip-btn" title="Skip Lagu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar" id="media-progress"></div>
+        </div>
+        <div class="progress-time">
+          <span id="media-current">00:00</span>
+          <span id="media-duration">--:--</span>
+        </div>
+      </section>
+
+      <!-- Daftar Tugas -->
+      <section class="task-section">
+        <h3 id="task-heading">PRIORITAS HARI INI</h3>
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <!-- Toolbar Bawah -->
+      <footer class="toolbar">
+        <button id="btn-add" class="btn-add" title="Tambah Tugas">+</button>
+      </footer>
+    </div>
+
+    <!-- =================================== HALAMAN 2 =============================== -->
+    <section id="view-add" class="view-container hidden">
+      <div class="subpage-header">
+        <button type="button" id="btn-back" class="btn-back">← Kembali</button>
+        <span class="subpage-title">Tugas Baru</span>
+      </div>
+
+      <form id="form-add-task" class="task-form">
+        <div class="form-group">
+          <label for="input-judul">Judul Tugas</label>
+          <input type="text" id="input-judul" class="form-input" placeholder="Contoh: Bikin kerangka slide" required />
+        </div>
+
+        <div class="form-group">
+          <label for="input-matkul">Mata Kuliah</label>
+          <input type="text" id="input-matkul" class="form-input" placeholder="Contoh: DDP 1" required />
+        </div>
+
+       <div class="form-row">
+          <div class="form-group">
+            <label for="input-deadline">Deadline</label>
+            <input type="date" id="input-deadline" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="input-estimasi">Estimasi (Menit)</label>
+            <input type="number" id="input-estimasi" class="form-input" min="1" step="1" value="60" required />
           </div>
         </div>
 
-        <!-- Kontrol Play/Pause & Skip (menggantikan heart & star) -->
-        <div class="card-controls">
-          <button id="btn-play" class="control-btn play-btn" title="Play / Pause">
-            <!-- Ikon Play (default) -->
-            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="6 4 20 12 6 20 6 4"></polygon>
-            </svg>
-            <!-- Ikon Pause -->
-            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-            </svg>
-          </button>
-
-          <button id="btn-next" class="control-btn skip-btn" title="Skip Lagu">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polygon points="5 4 15 12 5 20 5 4"></polygon>
-              <line x1="19" y1="5" x2="19" y2="19"></line>
-            </svg>
-          </button>
+        <div class="form-group">
+          <div class="subtask-label-row">
+            <label>Subtugas (Opsional)</label>
+            <button type="button" id="btn-add-subtask" class="btn-add-sub">+ Subtugas</button>
+          </div>
+          <div id="subtask-inputs" class="subtask-inputs"></div>
         </div>
-      </div>
 
-      <div class="progress-container">
-        <div class="progress-bar" id="media-progress"></div>
-      </div>
-      <div class="progress-time">
-        <span id="media-current">00:00</span>
-        <span id="media-duration">--:--</span>
-      </div>
+        <p id="form-error" class="form-error hidden"></p>
+
+        <div class="form-actions">
+          <button type="button" id="btn-cancel-add" class="btn-secondary">Batal</button>
+          <button type="submit" id="btn-save-task" class="btn-primary">Simpan Tugas</button>
+        </div>
+      </form>
     </section>
-    
-    <section class="pomodoro-box">
-      <div class="timer-display" id="timer">25:00</div>
-      <div class="timer-actions">
-        <button id="btn-start" class="btn-primary">Mulai Fokus</button>
-        <button id="btn-reset" class="btn-secondary">Reset</button>
-      </div>
-    </section>
-
-
-    <section class="task-section">
-      <h3>3 Prioritas Hari Ini</h3>
-      <ul id="task-list" class="task-list">
-      
-      </ul>
-    </section>
-    <footer class="toolbar">
-      <button id="btn-add-task" class="btn-add">+</button>
-
-    </footer>
-
   </div>
 
   <script src="script.js"></script>

@@ -1,14 +1,43 @@
-// Tunggu sampai jembatan Python (pywebview.api) siap digunakan
-window.addEventListener('pywebviewready', async () => {
-  await loadPriorities();
-  await updateMediaPlayer();
-  setInterval(updateMediaPlayer, 1000);
+// ==========================================
+// STATE GLOBAL
+// ==========================================
+let isAddViewOpen = false;
+let isHovered = false;
+let collapseTimer = null;
 
-  setTimeout(() => {
-    if (!isHovered) {
-      setCompactMode(true);
-    }
-  }, 2000);
+// State Pomodoro (25 menit)
+const DEFAULT_FOCUS_SECONDS = 25 * 60;
+let remainingSeconds = DEFAULT_FOCUS_SECONDS;
+let pomodoroInterval = null;
+let isPomodoroRunning = false;
+
+// ==========================================
+// UTILITAS
+// ==========================================
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text ?? '';
+  return div.innerHTML;
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function formatMediaTime(seconds) {
+  if (!seconds || seconds <= 0) return '00:00';
+  return formatTime(Math.floor(seconds));
+}
+
+// ==========================================
+//  MODE COMPACT
+// ==========================================
+document.getElementById('btn-close').addEventListener('click', () => {
+  if (window.pywebview) {
+    window.pywebview.api.close_app();
+  }
 });
 
 window.addEventListener('keydown', (e) => {
@@ -18,79 +47,86 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-async function loadPriorities() {
-  const tasks = await window.pywebview.api.get_priorities();
-  const listEl = document.getElementById('task-list');
-  listEl.innerHTML = '';
+async function setCompactMode(compact) {
+  const card = document.querySelector('.overlay-card');
+  if (!card || !window.pywebview) return;
 
-  tasks.forEach((task) => {
-    const li = document.createElement('li');
-    li.className = 'task-item';
-    li.innerHTML = `
-      <div>
-        <div class="task-title">${task.title}</div>
-        <div class="task-meta">${task.course}</div>
-      </div>
-      <span class="badge">${task.est}m</span>
-    `;
-    listEl.appendChild(li);
-  });
+  if (compact) {
+    if (isAddViewOpen) return;
+    card.classList.add('compact');
+    await window.pywebview.api.set_compact_mode(true);
+  } else {
+    await window.pywebview.api.set_compact_mode(false);
+    card.classList.remove('compact');
+  }
 }
 
-// Tombol kontrol overlay
-document.getElementById('btn-close').addEventListener('click', () => {
-  window.pywebview.api.close_app();
+document.documentElement.addEventListener('mouseenter', () => {
+  isHovered = true;
+  clearTimeout(collapseTimer);
+  setCompactMode(false);
 });
 
-// Logika dasar Timer Pomodoro
-let secondsLeft = 25 * 60;
-let timerInterval = null;
+document.documentElement.addEventListener('mouseleave', () => {
+  isHovered = false;
+  clearTimeout(collapseTimer);
+  collapseTimer = setTimeout(() => {
+    if (!isHovered && !isAddViewOpen) {
+      setCompactMode(true);
+    }
+  }, 350);
+});
+
+// ==========================================
+// TIMER POMODORO
+// ==========================================
+const timerDisplay = document.getElementById('timer');
+const btnStart = document.getElementById('btn-start');
+const btnReset = document.getElementById('btn-reset');
 
 function updateTimerDisplay() {
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
-  document.getElementById('timer').textContent = `${mins}:${secs}`;
+  timerDisplay.textContent = formatTime(remainingSeconds);
 }
 
-document.getElementById('btn-start').addEventListener('click', (e) => {
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-    e.target.textContent = 'Lanjut';
+btnStart.addEventListener('click', () => {
+  if (isPomodoroRunning) {
+    clearInterval(pomodoroInterval);
+    isPomodoroRunning = false;
+    btnStart.textContent = 'Lanjut';
     return;
   }
 
-  e.target.textContent = 'Jeda';
-  timerInterval = setInterval(() => {
-    if (secondsLeft > 0) {
-      secondsLeft--;
+  isPomodoroRunning = true;
+  btnStart.textContent = 'Jeda';
+
+  pomodoroInterval = setInterval(() => {
+    if (remainingSeconds > 0) {
+      remainingSeconds -= 1;
       updateTimerDisplay();
     } else {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      window.pywebview.api.save_pomodoro_session(1, 25);
+      clearInterval(pomodoroInterval);
+      isPomodoroRunning = false;
+      remainingSeconds = DEFAULT_FOCUS_SECONDS;
+      updateTimerDisplay();
+      btnStart.textContent = 'Mulai Fokus';
     }
   }, 1000);
 });
 
-document.getElementById('btn-reset').addEventListener('click', () => {
-  clearInterval(timerInterval);
-  timerInterval = null;
-  secondsLeft = 25 * 60;
+btnReset.addEventListener('click', () => {
+  clearInterval(pomodoroInterval);
+  isPomodoroRunning = false;
+  remainingSeconds = DEFAULT_FOCUS_SECONDS;
   updateTimerDisplay();
-  document.getElementById('btn-start').textContent = 'Mulai Fokus';
+  btnStart.textContent = 'Mulai Fokus';
 });
 
-// function music card
-
-function formatMediaTime(seconds) {
-  if (!seconds || seconds <= 0) return '00:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
+// ==========================================
+// MEDIA PLAYER
+// ==========================================
 async function updateMediaPlayer() {
+  if (!window.pywebview) return;
+
   const data = await window.pywebview.api.get_now_playing();
   const titleEl = document.getElementById('media-title');
   const artistEl = document.getElementById('media-artist');
@@ -118,11 +154,9 @@ async function updateMediaPlayer() {
   titleEl.textContent = data.title;
   artistEl.textContent = data.artist;
 
-  // Toggle ikon Play / Pause
   iconPlay.classList.toggle('hidden', data.is_playing);
   iconPause.classList.toggle('hidden', !data.is_playing);
 
-  // Tampilkan cover album jika ada, atau fallback ke ikon nada merah
   if (data.thumbnail) {
     coverEl.src = data.thumbnail;
     coverEl.classList.remove('hidden');
@@ -132,7 +166,6 @@ async function updateMediaPlayer() {
     iconEl.classList.remove('hidden');
   }
 
-  // Update progress bar & durasi
   if (data.duration > 0) {
     const percent = Math.min(100, (data.position / data.duration) * 100);
     progressEl.style.width = `${percent}%`;
@@ -155,39 +188,193 @@ document.getElementById('btn-next').addEventListener('click', async () => {
   setTimeout(updateMediaPlayer, 350);
 });
 
-// compact mode toggle
-let collapseTimer = null;
-let isHovered = false;
+// ==========================================
+// CRUD
+// ==========================================
+async function loadPriorities() {
+  if (!window.pywebview) return;
 
-async function setCompactMode(compact) {
-  const card = document.querySelector('.overlay-card');
-  if (!card || !window.pywebview) return;
+  // Sesuai nama method di app.py: get_all_tasks()
+  const tasks = await window.pywebview.api.get_all_tasks();
+  const listEl = document.getElementById('task-list');
+  const headingEl = document.getElementById('task-heading');
+  listEl.innerHTML = '';
 
-  if (compact) {
-    // Sembunyikan elemen dulu baru kecilkan window agar scrollbar tidak berkedip
-    card.classList.add('compact');
-    await window.pywebview.api.set_compact_mode(true);
+  const totalTasks = Array.isArray(tasks) ? tasks.length : 0;
+  headingEl.textContent = `${totalTasks} PRIORITAS HARI INI`;
+
+  if (totalTasks === 0) {
+    listEl.innerHTML = `<li class="empty-state">Belum ada tugas. Klik tombol + di bawah untuk menambah.</li>`;
+    return;
+  }
+
+  tasks.forEach((task) => {
+    const totalSub = Array.isArray(task.subtugas) ? task.subtugas.length : 0;
+    const doneSub = totalSub > 0
+      ? task.subtugas.filter((s) => s.status === 'Done').length
+      : 0;
+
+    const namaMatkul = task.matkul || task.mata_kuliah || 'Umum';
+    const subInfo = totalSub > 0 ? ` • ${doneSub}/${totalSub} subtugas` : '';
+    const deadlineInfo = task.deadline_akhir ? ` • DL ${task.deadline_akhir}` : '';
+
+    const li = document.createElement('li');
+    li.className = 'task-item';
+    li.innerHTML = `
+      <div style="min-width: 0; flex: 1;">
+        <div class="task-title">${escapeHtml(task.judul)}</div>
+        <div class="task-meta">${escapeHtml(namaMatkul)}${escapeHtml(deadlineInfo)}${escapeHtml(subInfo)}</div>
+      </div>
+      <div class="task-right">
+        <span class="badge">${task.estimasi_menit}m</span>
+        <button class="btn-delete-task" data-id="${escapeHtml(task.id)}" title="Hapus Tugas">✕</button>
+      </div>
+    `;
+    listEl.appendChild(li);
+  });
+
+  document.querySelectorAll('.btn-delete-task').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const taskId = btn.getAttribute('data-id');
+      await window.pywebview.api.delete_task(taskId);
+      await loadPriorities();
+    });
+  });
+}
+
+function showFormError(msg) {
+  const errEl = document.getElementById('form-error');
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.classList.remove('hidden');
   } else {
-    // Besarkan window dulu baru tampilkan seluruh elemen
-    await window.pywebview.api.set_compact_mode(false);
-    card.classList.remove('compact');
+    alert(msg);
   }
 }
 
-// Kursor masuk ke area aplikasi -> tampilkan penuh
+function clearFormError() {
+  const errEl = document.getElementById('form-error');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+}
 
-document.documentElement.addEventListener('mouseenter', () => {
-  isHovered = true;
+function openAddTaskView() {
+  isAddViewOpen = true;
   clearTimeout(collapseTimer);
   setCompactMode(false);
+  clearFormError();
+
+  document.getElementById('view-main').classList.add('hidden');
+  document.getElementById('view-add').classList.remove('hidden');
+
+  const card = document.querySelector('.overlay-card');
+  if (card) card.scrollTop = 0;
+
+  const deadlineInput = document.getElementById('input-deadline');
+  if (!deadlineInput.value) {
+    deadlineInput.value = new Date().toISOString().split('T')[0];
+  }
+
+  document.getElementById('input-judul').focus();
+}
+
+function closeAddTaskView() {
+  isAddViewOpen = false;
+  clearFormError();
+  document.getElementById('form-add-task').reset();
+  document.getElementById('subtask-inputs').innerHTML = '';
+  document.getElementById('view-add').classList.add('hidden');
+  document.getElementById('view-main').classList.remove('hidden');
+}
+
+document.getElementById('btn-add').addEventListener('click', openAddTaskView);
+document.getElementById('btn-back').addEventListener('click', closeAddTaskView);
+document.getElementById('btn-cancel-add').addEventListener('click', closeAddTaskView);
+
+document.getElementById('btn-add-subtask').addEventListener('click', () => {
+  const container = document.getElementById('subtask-inputs');
+  const row = document.createElement('div');
+  row.className = 'subtask-input-row';
+  row.innerHTML = `
+    <input type="text" class="form-input subtask-field" placeholder="Nama subtugas..." />
+    <button type="button" class="btn-remove-sub" title="Hapus">✕</button>
+  `;
+  row.querySelector('.btn-remove-sub').addEventListener('click', () => row.remove());
+  container.appendChild(row);
+  row.querySelector('input').focus();
 });
 
-document.documentElement.addEventListener('mouseleave', () => {
-  isHovered = false;
-  clearTimeout(collapseTimer);
-  collapseTimer = setTimeout(() => {
-    if (!isHovered) {
+document.getElementById('form-add-task').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearFormError();
+
+  const judul = document.getElementById('input-judul').value.trim();
+  const matkul = document.getElementById('input-matkul').value.trim();
+  const deadline = document.getElementById('input-deadline').value;
+  const estimasi = parseInt(document.getElementById('input-estimasi').value, 10);
+
+  if (!judul || !matkul || !deadline || isNaN(estimasi) || estimasi < 1) {
+    showFormError('Lengkapi judul, mata kuliah, deadline, dan estimasi menit.');
+    return;
+  }
+
+  const saveBtn =
+    document.getElementById('btn-save-task') ||
+    document.querySelector('#form-add-task button[type="submit"]');
+
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
+  }
+
+  try {
+    // Format subtugas menjadi array of object sesuai add_new_task() di app.py
+    const subtugasList = Array.from(document.querySelectorAll('.subtask-field'))
+      .map((input) => input.value.trim())
+      .filter((val) => val !== '')
+      .map((val) => ({
+        judul: val,
+        estimasi_menit: 30,
+      }));
+
+    const payload = {
+      judul: judul,
+      matkul: matkul,
+      deadline_akhir: deadline,
+      estimasi_menit: estimasi,
+      subtugas: subtugasList,
+    };
+
+    // Memanggil add_new_task() yang ada di app.py
+    await window.pywebview.api.add_new_task(payload);
+    closeAddTaskView();
+    await loadPriorities();
+  } catch (err) {
+    console.error('Gagal menyimpan tugas:', err);
+    showFormError(`Gagal menyimpan: ${err.message || err}`);
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Simpan Tugas';
+    }
+  }
+});
+
+// ==========================================
+// INISIALISASI PYWEBVIEW
+// ==========================================
+window.addEventListener('pywebviewready', async () => {
+  updateTimerDisplay();
+  await loadPriorities();
+  await updateMediaPlayer();
+  setInterval(updateMediaPlayer, 1000);
+
+  setTimeout(() => {
+    if (!isHovered && !isAddViewOpen) {
       setCompactMode(true);
     }
-  }, 350);
+  }, 2000);
 });

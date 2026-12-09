@@ -12,6 +12,13 @@ html, body {
     height: 100%;
 }
 
+.view-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
 .overlay-card {
     height: 100%;
     width: 100%;
@@ -190,7 +197,7 @@ button {
     0 12px 10px -3px #39a2db;
 }
 
-/* scrollbar */
+/* ============================ scrollbar ================================*/
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -208,7 +215,7 @@ button {
   background: #6e1c1c;
 }
 
-/* music card */
+/* ============================ music card ================================ */
 
 
 .music-card {
@@ -464,4 +471,195 @@ button {
 .overlay-card.compact .progress-container {
   margin: 0 10px 8px 10px;
   height: 3px;
+}
+
+.overlay-card.compact #view-main {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+
+/* ---------------------------------- 
+Halaman 2 
+------------------------------------ */
+
+.subpage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2b2b33;
+}
+
+.btn-back {
+  background: #23232a;
+  color: #e5e7eb;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+.btn-back:hover {
+  background: #2f2f38;
+}
+
+.subpage-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f4f4f6;
+}
+
+/* Form Tambah Tugas */
+.task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.form-group label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #9ca3af;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+
+.form-input {
+  width: 100%;
+  background: #18181d;
+  border: 1px solid #2b2b33;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #f4f4f6;
+  font-size: 0.82rem;
+  outline: none;
+  color-scheme: dark;
+}
+
+.form-input:focus {
+  border-color: #b91c1c;
+}
+
+/* Input Dinamis Subtugas */
+.subtask-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-add-sub {
+  background: transparent;
+  color: #ef4444;
+  padding: 2px 6px;
+  font-size: 0.74rem;
+}
+
+.btn-add-sub:hover {
+  background: rgba(185, 28, 28, 0.15);
+}
+
+.subtask-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subtask-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn-remove-sub {
+  background: #25252d;
+  color: #9ca3af;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.btn-remove-sub:hover {
+  background: #b91c1c;
+  color: #fff;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.form-actions button {
+  flex: 1;
+  padding: 9px 12px;
+}
+
+/* Tombol Hapus & State Kosong pada Daftar Tugas */
+.task-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-delete-task {
+  background: transparent;
+  color: #6b7280;
+  padding: 3px 6px;
+  font-size: 0.8rem;
+  border-radius: 5px;
+}
+
+.btn-delete-task:hover {
+  background: rgba(185, 28, 28, 0.2);
+  color: #ef4444;
+}
+
+.empty-state {
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.8rem;
+  padding: 18px 10px;
+  background: #18181d;
+  border: 1px dashed #2b2b33;
+  border-radius: 10px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  position: relative;
+  z-index: 20;
+}
+
+.form-actions button {
+  flex: 1;
+  padding: 9px 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.form-error {
+  font-size: 0.76rem;
+  color: #f87171;
+  background: rgba(185, 28, 28, 0.15);
+  border: 1px solid rgba(185, 28, 28, 0.4);
+  border-radius: 6px;
+  padding: 6px 10px;
 }

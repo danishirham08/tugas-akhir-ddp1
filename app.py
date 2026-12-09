@@ -27,31 +27,81 @@ class BridgeAPI:
             self._window.on_top = self._is_pinned
             return self._is_pinned
 
+#    =================== Integrasi Database =========================
     def get_priorities(self):
-        """Mengambil maksimal 3 subtugas prioritas hari ini dari scheduler.py."""
-        prioritas_asli = scheduler.get_prioritas_hari_ini()
-        semua_tugas = database.load_tasks()
+        """Mengambil daftar tugas dari data_tugas.json."""
+        return database.load_tasks()
 
-        # Ambil estimasi waktu dari tugas induknya
-        peta_estimasi = {t["id"]: t["estimasi_menit"] for t in semua_tugas}
+    def add_new_task(self, payload):
+  
+        daftar_tugas = database.load_tasks()
 
-        hasil_ui = []
-        for item in prioritas_asli:
-            hasil_ui.append({
-                "id": item["subtask_id"],
-                "task_id": item["task_id"],
-                "title": item["judul_subtugas"],
-                "course": item["mata_kuliah"],
-                "deadline": item["deadline_antara"],
-                "est": peta_estimasi.get(item["task_id"], 25),
+        # Cari nomor ID tugas terakhir agar tidak bentrok meski ada tugas yang dihapus
+        max_t = 0
+        max_s = 0
+        for t in daftar_tugas:
+            try:
+                num_t = int(str(t.get("id", "T-0")).split("-")[1])
+                if num_t > max_t:
+                    max_t = num_t
+            except (IndexError, ValueError):
+                pass
+
+            for sub in t.get("subtugas", []):
+                try:
+                    num_s = int(str(sub.get("id", "S-0")).split("-")[1])
+                    if num_s > max_s:
+                        max_s = num_s
+                except (IndexError, ValueError):
+                    pass
+
+        new_task_id = f"T-{max_t + 1:03d}"
+
+        # Susun daftar subtugas sesuai skema database.py
+        subtugas_list = []
+        total_est_sub = 0
+        for idx, sub in enumerate(payload.get("subtugas", []), start=1):
+            est_sub = int(sub.get("estimasi_menit") or 30)
+            total_est_sub += est_sub
+            subtugas_list.append({
+                "id": f"S-{max_s + idx:03d}",
+                "judul": sub.get("judul", "").strip(),
+                "estimasi_menit": est_sub,
+                "status": "To Do",
             })
-        return hasil_ui
+
+        estimasi_total = total_est_sub if subtugas_list else int(payload.get("estimasi_menit") or 60)
+
+        tugas_baru = {
+            "id": new_task_id,
+            "judul": payload.get("judul", "").strip(),
+            "matkul": payload.get("matkul", "").strip() or "Umum",
+            "deadline_akhir": payload.get("deadline_akhir", ""),
+            "estimasi_menit": estimasi_total,
+            "aktual_menit": 0,
+            "subtugas": subtugas_list,
+        }
+
+        database.add_task(tugas_baru)
+        return {"status": "ok", "task": tugas_baru}
+
+    def delete_task(self, task_id):
+        return database.delete_task(task_id)
+
+    def save_pomodoro_session(self, task_id, actual_minutes):
+        ok = database.update_actual_time(task_id, actual_minutes)
+        return {"status": "ok" if ok else "not_found"}
+
+    def get_now_playing(self):
+        return media_player.get_now_playing()
+
+    def control_media(self, action):
+        return media_player.control_media(action)
 
     def save_pomodoro_session(self, task_id, actual_minutes):
         """Menyimpan waktu kerja aktual ke data_tugas.json saat sesi Pomodoro selesai."""
         target_task_id = str(task_id)
 
-        # Jika UI mengirimkan ID subtugas (misal 'S-001'), cari ID tugas induknya ('T-001')
         for tugas in database.load_tasks():
             for sub in tugas["subtugas"]:
                 if sub["id"] == target_task_id:
@@ -85,7 +135,7 @@ class BridgeAPI:
         )
         return {"status": "ok", "task": tugas_baru}
 
-    # media player
+    # =================== media player =========================
 
     def get_now_playing(self):
         return media_player.get_now_playing()
@@ -93,15 +143,18 @@ class BridgeAPI:
     def control_media(self, action):
         return media_player.control_media(action)
 
+    # =================== compact mode ========================
     def set_compact_mode(self, is_compact):
         if self._window:
             if is_compact:
                
                 self._window.resize(350, 92)
-                
+
             else:
          
                 self._window.resize(350, 520)
+
+
 
 
 if __name__ == "__main__":

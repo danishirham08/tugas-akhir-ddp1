@@ -57,38 +57,5 @@
                 "status": "To Do"
             }
         ]
-    },
-    {
-        "id": "T-003",
-        "judul": "Presentasi Proyek Akhir",
-        "mata_kuliah": "DDP 1",
-        "jenis_tugas": "Presentasi",
-        "mode": "Individu",
-        "estimasi_menit": 90,
-        "aktual_menit": 0,
-        "deadline_akhir": "2026-12-09",
-        "subtugas": [
-            {
-                "id": "T-003-S1",
-                "judul": "Bikin kerangka slide",
-                "pic": "Saya",
-                "deadline_antara": "2026-12-04",
-                "status": "To Do"
-            },
-            {
-                "id": "T-003-S2",
-                "judul": "Isi materi & grafik",
-                "pic": "Saya",
-                "deadline_antara": "2026-12-06",
-                "status": "To Do"
-            },
-            {
-                "id": "T-003-S3",
-                "judul": "Latihan presentasi",
-                "pic": "Saya",
-                "deadline_antara": "2026-12-09",
-                "status": "To Do"
-            }
-        ]
     }
 ]
