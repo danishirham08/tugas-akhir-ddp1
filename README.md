@@ -82,11 +82,9 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 * Menghubungkan rekomendasi estimasi realistis ke form input tugas.
 * Mendesain antarmuka halaman fokus dan indikator estimasi vs aktual.
 
-#### 3. Anggota C: Danish Irham Aulia (2606859042) — *Group Mode, Laporan & UI Utama*
-* **Modul:** `group_report.py`, `app.py`, `ui/`, `media_player.py`
-* Membangun **Papan Kontribusi Kelompok** (pembagian PIC, status, persentase kontribusi).
-* Membuat generator **Laporan Mingguan Otomatis** (tugas selesai, jam fokus, akurasi estimasi).
-* Membuat visualisasi grafik analitik menggunakan Plotly/Matplotlib atau Chart.js.
+#### 3. Anggota C: Danish Irham Aulia (2606859042) — *Media Player, Compact Mode, & UI Utama*
+* **Modul:** `media_player.py`, `app.py`, `ui/`, `media_player.py`
+* Membangun **Media Player** (Integrasi dengan windows media player).
+* Membuat **Compact Mode** (Mode compact agar tidak menghalangi user)
 * Mengintegrasikan seluruh modul Python dan tampilan HTML/CSS/JS ke jendela utama **PyWebView**.
-* Membuat fitur media player.
 * Menyusun dokumentasi `README.md` dan `requirements.txt` di GitHub.
