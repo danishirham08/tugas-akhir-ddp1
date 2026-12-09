@@ -62,7 +62,6 @@ class BridgeAPI:
         print(f"[LOG] Tugas {target_task_id} (+{actual_minutes} menit) -> Tersimpan: {berhasil}")
         return {"status": "ok" if berhasil else "not_found"}
 
-    # --- FUNGSI TAMBAHAN UNTUK UI (ANGGOTA B & C) ---
 
     def get_all_tasks(self):
         """Mengambil seluruh daftar tugas dari data_tugas.json."""
@@ -93,6 +92,16 @@ class BridgeAPI:
 
     def control_media(self, action):
         return media_player.control_media(action)
+
+    def set_compact_mode(self, is_compact):
+        if self._window:
+            if is_compact:
+               
+                self._window.resize(350, 92)
+                
+            else:
+         
+                self._window.resize(350, 520)
 
 
 if __name__ == "__main__":

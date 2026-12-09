@@ -3,6 +3,12 @@ window.addEventListener('pywebviewready', async () => {
   await loadPriorities();
   await updateMediaPlayer();
   setInterval(updateMediaPlayer, 1000);
+
+  setTimeout(() => {
+    if (!isHovered) {
+      setCompactMode(true);
+    }
+  }, 2000);
 });
 
 window.addEventListener('keydown', (e) => {
@@ -147,4 +153,41 @@ document.getElementById('btn-play').addEventListener('click', async () => {
 document.getElementById('btn-next').addEventListener('click', async () => {
   await window.pywebview.api.control_media('next');
   setTimeout(updateMediaPlayer, 350);
+});
+
+// compact mode toggle
+let collapseTimer = null;
+let isHovered = false;
+
+async function setCompactMode(compact) {
+  const card = document.querySelector('.overlay-card');
+  if (!card || !window.pywebview) return;
+
+  if (compact) {
+    // Sembunyikan elemen dulu baru kecilkan window agar scrollbar tidak berkedip
+    card.classList.add('compact');
+    await window.pywebview.api.set_compact_mode(true);
+  } else {
+    // Besarkan window dulu baru tampilkan seluruh elemen
+    await window.pywebview.api.set_compact_mode(false);
+    card.classList.remove('compact');
+  }
+}
+
+// Kursor masuk ke area aplikasi -> tampilkan penuh
+
+document.documentElement.addEventListener('mouseenter', () => {
+  isHovered = true;
+  clearTimeout(collapseTimer);
+  setCompactMode(false);
+});
+
+document.documentElement.addEventListener('mouseleave', () => {
+  isHovered = false;
+  clearTimeout(collapseTimer);
+  collapseTimer = setTimeout(() => {
+    if (!isHovered) {
+      setCompactMode(true);
+    }
+  }, 350);
 });

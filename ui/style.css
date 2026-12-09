@@ -3,6 +3,7 @@
   margin: 0;
   padding: 0;
   font-family: 'Segoe UI', system-ui, sans-serif;
+  transition :all 0.2s ease-in-out;
 }
 
 html, body {
@@ -369,4 +370,98 @@ button {
 
 .hidden {
   display: none !important;
+}
+
+/*========================================== mode compact ============================ */
+
+.overlay-card.compact {
+  flex-direction: row;
+  align-items: stretch;
+  padding: 10px 12px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.overlay-card.compact .titlebar,
+.overlay-card.compact .task-section,
+.overlay-card.compact .toolbar,
+.overlay-card.compact .overlay-footer,
+.overlay-card.compact .timer-actions,
+.overlay-card.compact .progress-time {
+  display: none !important;
+}
+
+/* Kiri: Kotak Timer Pomodoro */
+.overlay-card.compact .pomodoro-box {
+  order: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+.overlay-card.compact .timer-display {
+  font-size: 1.65rem;
+  letter-spacing: 1px;
+  margin-bottom: 0;
+}
+
+/* Kanan: Mini Media Player */
+.overlay-card.compact .music-card {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 10px;
+}
+
+.overlay-card.compact .card-header {
+  padding: 8px 10px 4px 10px;
+  background-color: transparent;
+  border-bottom: none;
+  gap: 6px;
+}
+
+.overlay-card.compact .track-thumb-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+
+.overlay-card.compact .track-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.overlay-card.compact .track-details {
+  margin-left: 8px;
+}
+
+.overlay-card.compact .track-title {
+  font-size: 0.8rem;
+}
+
+.overlay-card.compact .track-artist {
+  font-size: 0.68rem;
+  margin-top: 1px;
+}
+
+.overlay-card.compact .control-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.overlay-card.compact .control-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.overlay-card.compact .progress-container {
+  margin: 0 10px 8px 10px;
+  height: 3px;
 }
