@@ -125,7 +125,7 @@ function startLocalTick() {
 
     if (state.completed) {
       stopLocalTick();
-      await loadPriorities(); // Perbarui tampilan progres/waktu tugas
+      await loadPriorities();
     }
   }, 1000);
 }
@@ -232,13 +232,29 @@ document.getElementById('btn-next').addEventListener('click', async () => {
 async function loadPriorities() {
   if (!window.pywebview) return;
 
-  // Sesuai nama method di app.py: get_all_tasks()
   const tasks = await window.pywebview.api.get_all_tasks();
   const listEl = document.getElementById('task-list');
   const headingEl = document.getElementById('task-heading');
   listEl.innerHTML = '';
 
-  const totalTasks = Array.isArray(tasks) ? tasks.length : 0;
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+
+  // Sinkronkan dropdown tugas pada widget Pomodoro
+  if (taskSelect) {
+    const prevSelected = taskSelect.value;
+    taskSelect.innerHTML = '<option value="">Fokus Umum (Tanpa Tugas)</option>';
+    safeTasks.forEach((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.judul;
+      taskSelect.appendChild(opt);
+    });
+    if (safeTasks.some((t) => t.id === prevSelected)) {
+      taskSelect.value = prevSelected;
+    }
+  }
+
+  const totalTasks = safeTasks.length;
   headingEl.textContent = `${totalTasks} PRIORITAS HARI INI`;
 
   if (totalTasks === 0) {
@@ -246,7 +262,7 @@ async function loadPriorities() {
     return;
   }
 
-  tasks.forEach((task) => {
+  safeTasks.forEach((task) => {
     const totalSub = Array.isArray(task.subtugas) ? task.subtugas.length : 0;
     const doneSub = totalSub > 0
       ? task.subtugas.filter((s) => s.status === 'Done').length
@@ -299,11 +315,20 @@ function clearFormError() {
   }
 }
 
+function resetEstHint() {
+  const hintEl = document.getElementById('est-hint');
+  if (hintEl) {
+    hintEl.textContent = '';
+    hintEl.classList.add('hidden');
+  }
+}
+
 function openAddTaskView() {
   isAddViewOpen = true;
   clearTimeout(collapseTimer);
   setCompactMode(false);
   clearFormError();
+  resetEstHint();
 
   document.getElementById('view-main').classList.add('hidden');
   document.getElementById('view-add').classList.remove('hidden');
@@ -322,6 +347,7 @@ function openAddTaskView() {
 function closeAddTaskView() {
   isAddViewOpen = false;
   clearFormError();
+  resetEstHint();
   document.getElementById('form-add-task').reset();
   document.getElementById('subtask-inputs').innerHTML = '';
   document.getElementById('view-add').classList.add('hidden');
@@ -369,7 +395,6 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
   }
 
   try {
-
     const subtugasList = Array.from(document.querySelectorAll('.subtask-field'))
       .map((input) => input.value.trim())
       .filter((val) => val !== '')
@@ -386,7 +411,6 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
       subtugas: subtugasList,
     };
 
-    // Memanggil add_new_task() yang ada di app.py
     await window.pywebview.api.add_new_task(payload);
     closeAddTaskView();
     await loadPriorities();
@@ -400,14 +424,6 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
     }
   }
 });
-
-function resetEstHint() {
-  const hintEl = document.getElementById('est-hint');
-  if (hintEl) {
-    hintEl.textContent = '';
-    hintEl.classList.add('hidden');
-  }
-}
 
 document.getElementById('btn-auto-est').addEventListener('click', async () => {
   if (!window.pywebview || !window.pywebview.api.get_realistic_estimate) return;

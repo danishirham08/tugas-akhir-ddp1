@@ -288,7 +288,7 @@ if __name__ == "__main__":
     html_file = Path(__file__).parent / "ui" / "index.html"
 
     window = webview.create_window(
-        title="Study Overlay",
+        title="KERJAIN⚡",
         url=str(html_file),
         js_api=api,
         width=350,
