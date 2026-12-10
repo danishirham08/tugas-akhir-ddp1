@@ -1,6 +1,6 @@
 # KERJAIN⚡
 
-Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang dapat melayang di atas jendela aplikasi lain / *always-on-top*) untuk membantu mahasiswa memecah tugas besar menjadi subtugas terjadwal, menjaga fokus dengan teknik Pomodoro, melatih akurasi estimasi waktu pengerjaan, serta memantau kontribusi kerja kelompok secara transparan.
+Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang dapat melayang di atas jendela aplikasi lain / *always-on-top*) untuk membantu mahasiswa memecah tugas besar menjadi subtugas terjadwal, menjaga fokus dengan teknik Pomodoro, serta melatih akurasi estimasi waktu pengerjaan.
 
 ---
 
@@ -11,7 +11,6 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 * **Manajemen Tugas dan Auto-Scheduler:** Pengelolaan tugas (CRUD) berdasarkan mata kuliah dan jenis tugas, pemecah tugas otomatis lengkap dengan pembagian *deadline* antara, serta filter **"3 Prioritas Hari Ini"**.
 * **Timer Pomodoro dan Time Tracker:** Pengatur sesi fokus (20-45 menit) dan jeda istirahat yang otomatis mencatat durasi pengerjaan aktual ke database.
 * **Estimation Coach:** Menganalisis riwayat pengerjaan untuk menghitung *koefisien meleset* tiap jenis tugas dan memberikan rekomendasi estimasi waktu yang lebih realistis saat membuat tugas baru.
-* **Group Mode dan Analitik Mingguan:** Papan kontribusi kelompok (PIC, status, persentase kontribusi), generator laporan mingguan otomatis, serta visualisasi grafik analitik.
 
 ---
 
@@ -21,9 +20,30 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 * **Desktop Wrapper / GUI:** PyWebView (`pywebview`)
 * **Antarmuka (Frontend):** HTML5, CSS3, JavaScript
 * **Penyimpanan Data:** SQLite / JSON
-* **Visualisasi Data:** Plotly / Matplotlib / Chart.js
 * **Manipulasi Waktu:** Python `datetime`
 * **Media Player:** PIP `media.control`
+
+---
+
+## Struktur Proyek
+
+```text
+tugas-akhir-ddp1/
+├── ui/
+│   ├── index.html          # Struktur antarmuka (dashboard utama & form tambah tugas)
+│   ├── style.css           # Styling tema dark charcoal-crimson & layout mode compact
+│   └── script.js           # Logika interaksi UI, timer, media player, & komunikasi API
+├── .gitignore              # Daftar file/folder yang diabaikan Git (__pycache__, venv, dll.)
+├── app.py                  # Entry point aplikasi PyWebView & jembatan API Python-JS
+├── data_tugas.json         # Penyimpanan lokal data tugas dan subtugas dalam format JSON
+├── database.py             # Operasi CRUD untuk membaca dan menyimpan data_tugas.json
+├── estimator.py            # Perhitungan estimasi durasi realistis (+buffer) berbasis histori
+├── media_player.py         # Integrasi kontrol & metadata media Windows (SMTC)
+├── pomodoro.py             # Manajemen sesi fokus, istirahat, dan pencatatan riwayat Pomodoro
+├── README.md               # Dokumentasi proyek
+├── requirements.txt        # Daftar dependensi package Python yang dibutuhkan
+└── scheduler.py            # Penjadwalan otomatis dan pembagian deadline subtugas
+```
 
 ---
 
@@ -60,7 +80,7 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 
 | Nama dan NPM | Peran | Modul / File |
 | :--- | :--- | :--- |
-| Chandra Budiman - 2606748093 | Data | `database.py`|
+| Chandra Budiman - 2606748093 | Data | `scheduler.py`, `database.py`|
 | Vyanoce N Sihaloho - 2606888585 | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` |
 | Danish Irham Aulia - 2606859042 | Media Player, Compact Mode & UI Utama | `media_player.py`, `app.py`, `ui/` |
 
