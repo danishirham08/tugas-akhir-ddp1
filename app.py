@@ -16,6 +16,8 @@ class BridgeAPI:
         self._window = None
         self._is_pinned = True
         self.pomodoro = pomodoro.PomodoroSession()
+        self.estimator = estimator.Estimator(focus_minutes=25, buffer_percent=20)
+        self._sync_estimate_history()
 
     def set_window(self, window):
         self._window = window
@@ -84,37 +86,44 @@ class BridgeAPI:
             "aktual_menit": 0,
             "subtugas": subtugas_list,
         }
-
+        
         database.add_task(tugas_baru)
+        estimator.estimate_track(new_task_id, estimasi_total, actual_minutes=0)
+        
         return {"status": "ok", "task": tugas_baru}
 
     def delete_task(self, task_id):
         return database.delete_task(task_id)
 
     def save_pomodoro_session(self, task_id, actual_minutes):
-        ok = database.update_actual_time(task_id, actual_minutes)
-        return {"status": "ok" if ok else "not_found"}
+        """Menyimpan waktu kerja aktual ke data_tugas.json & mencatat ke estimator."""
+        target_task_id = str(task_id)
+
+        for tugas in database.load_tasks():
+            for sub in tugas.get("subtugas", []):
+                if sub.get("id") == target_task_id:
+                    target_task_id = tugas["id"]
+                    break
+
+        berhasil = database.update_actual_time(target_task_id, int(actual_minutes))
+        if berhasil:
+            for t in database.load_tasks():
+                if t["id"] == target_task_id:
+                    estimator.estimate_track(
+                        target_task_id,
+                        t.get("estimasi_menit", 25),
+                        t.get("aktual_menit", 0),
+                    )
+                    break
+
+        print(f"[LOG] Tugas {target_task_id} (+{actual_minutes} menit) -> Tersimpan: {berhasil}")
+        return {"status": "ok" if berhasil else "not_found"}
 
     def get_now_playing(self):
         return media_player.get_now_playing()
 
     def control_media(self, action):
         return media_player.control_media(action)
-
-    def save_pomodoro_session(self, task_id, actual_minutes):
-        """Menyimpan waktu kerja aktual ke data_tugas.json saat sesi Pomodoro selesai."""
-        target_task_id = str(task_id)
-
-        for tugas in database.load_tasks():
-            for sub in tugas["subtugas"]:
-                if sub["id"] == target_task_id:
-                    target_task_id = tugas["id"]
-                    break
-
-        berhasil = database.update_actual_time(target_task_id, int(actual_minutes))
-        print(f"[LOG] Tugas {target_task_id} (+{actual_minutes} menit) -> Tersimpan: {berhasil}")
-        return {"status": "ok" if berhasil else "not_found"}
-
 
     def get_all_tasks(self):
         """Mengambil seluruh daftar tugas dari data_tugas.json."""
@@ -156,6 +165,8 @@ class BridgeAPI:
             else:
          
                 self._window.resize(350, 520)
+
+# =================== Pomodoro Timer =========================
 
     def _pomodoro_state(self, completed=False, finished_mode=None):
         return {
@@ -210,6 +221,64 @@ class BridgeAPI:
             return self._pomodoro_state(completed=True, finished_mode=finished_mode)
 
         return self._pomodoro_state()
+
+    # =================== Estimator =========================
+    def _sync_estimate_history(self):
+        """Memuat ulang riwayat aktual tugas dari JSON ke estimator saat aplikasi dibuka."""
+        estimator.estimate_history.clear()
+        for t in database.load_tasks():
+            aktual = t.get("aktual_menit", 0)
+            if aktual and aktual > 0:
+                estimator.estimate_track(
+                    t["id"],
+                    t.get("estimasi_menit", 25),
+                    aktual,
+                )
+
+    def get_realistic_estimate(self, matkul="", base_minutes=None):
+        """Menghitung saran estimasi realistis (+buffer) dari histori atau input awal."""
+        semua_tugas = database.load_tasks()
+        matkul_clean = (matkul or "").strip().lower()
+
+        # Prioritaskan histori dari mata kuliah yang sama jika ada
+        actual_list = [
+            t["aktual_menit"]
+            for t in semua_tugas
+            if t.get("aktual_menit", 0) > 0
+            and matkul_clean
+            and (t.get("matkul") or t.get("mata_kuliah") or "").strip().lower() == matkul_clean
+        ]
+
+        # Jika belum ada histori matkul tersebut, ambil dari seluruh tugas yang pernah dikerjakan
+        if not actual_list:
+            actual_list = [
+                t["aktual_menit"]
+                for t in semua_tugas
+                if t.get("aktual_menit", 0) > 0
+            ]
+
+        if actual_list:
+            saran = self.estimator.calculate_estimate(actual_list)
+            return {
+                "minutes": saran,
+                "source": "history",
+                "count": len(actual_list),
+                "buffer": self.estimator.buffer_percent,
+            }
+
+        # Jika belum ada histori pengerjaan sama sekali, hitung buffer dari angka input saat ini
+        dasar = int(base_minutes) if base_minutes and int(base_minutes) > 0 else 25
+        temp_est = estimator.Estimator(
+            focus_minutes=dasar,
+            buffer_percent=self.estimator.buffer_percent,
+        )
+        saran = temp_est.calculate_estimate([])
+        return {
+            "minutes": saran,
+            "source": "buffer",
+            "count": 0,
+            "buffer": self.estimator.buffer_percent,
+        }
 
 
 

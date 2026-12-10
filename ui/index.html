@@ -115,10 +115,14 @@
             <input type="date" id="input-deadline" class="form-input" required />
           </div>
           <div class="form-group">
-            <label for="input-estimasi">Estimasi (Menit)</label>
+            <div class="est-label-row">
+              <label for="input-estimasi">Estimasi (Menit)</label>
+              <button type="button" id="btn-auto-est" class="btn-auto-est" title="Hitung estimasi realistis +20% buffer">✨ Realistis</button>
+            </div>
             <input type="number" id="input-estimasi" class="form-input" min="1" step="1" value="60" required />
           </div>
         </div>
+        <small id="est-hint" class="est-hint hidden"></small>
 
         <div class="form-group">
           <div class="subtask-label-row">

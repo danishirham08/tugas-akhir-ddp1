@@ -692,6 +692,35 @@ Halaman 2
   color: #ef4444;
 }
 
+.est-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.btn-auto-est {
+  background: rgba(185, 28, 28, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(185, 28, 28, 0.35);
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-auto-est:hover {
+  background: rgba(185, 28, 28, 0.3);
+  color: #ffffff;
+}
+
+.est-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: #9ca3af;
+  margin-top: -6px;
+}
+
 .empty-state {
   text-align: center;
   color: #6b7280;

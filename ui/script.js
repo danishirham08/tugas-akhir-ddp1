@@ -369,7 +369,7 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
   }
 
   try {
-    // Format subtugas menjadi array of object sesuai add_new_task() di app.py
+
     const subtugasList = Array.from(document.querySelectorAll('.subtask-field'))
       .map((input) => input.value.trim())
       .filter((val) => val !== '')
@@ -398,6 +398,35 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
       saveBtn.disabled = false;
       saveBtn.textContent = 'Simpan Tugas';
     }
+  }
+});
+
+function resetEstHint() {
+  const hintEl = document.getElementById('est-hint');
+  if (hintEl) {
+    hintEl.textContent = '';
+    hintEl.classList.add('hidden');
+  }
+}
+
+document.getElementById('btn-auto-est').addEventListener('click', async () => {
+  if (!window.pywebview || !window.pywebview.api.get_realistic_estimate) return;
+
+  const matkul = document.getElementById('input-matkul').value.trim();
+  const estInput = document.getElementById('input-estimasi');
+  const hintEl = document.getElementById('est-hint');
+  const currentVal = parseInt(estInput.value, 10) || 25;
+
+  const res = await window.pywebview.api.get_realistic_estimate(matkul, currentVal);
+  if (!res) return;
+
+  estInput.value = res.minutes;
+  if (hintEl) {
+    hintEl.textContent =
+      res.source === 'history'
+        ? `Saran ${res.minutes}m (rata-rata ${res.count} sesi + ${res.buffer}% buffer)`
+        : `Saran ${res.minutes}m (input ${currentVal}m + ${res.buffer}% buffer)`;
+    hintEl.classList.remove('hidden');
   }
 });
 
