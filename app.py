@@ -1,8 +1,10 @@
 from pathlib import Path
 import webview
+import estimator
 
 # Import modules
 import database
+import pomodoro
 import scheduler
 
 import media_player
@@ -13,6 +15,7 @@ class BridgeAPI:
     def __init__(self):
         self._window = None
         self._is_pinned = True
+        self.pomodoro = pomodoro.PomodoroSession()
 
     def set_window(self, window):
         self._window = window
@@ -153,6 +156,60 @@ class BridgeAPI:
             else:
          
                 self._window.resize(350, 520)
+
+    def _pomodoro_state(self, completed=False, finished_mode=None):
+        return {
+            "mode": self.pomodoro.mode,
+            "second_left": self.pomodoro.second_left,
+            "still_working": self.pomodoro.still_working,
+            "focus_duration": self.pomodoro.focus_duration,
+            "break_duration": self.pomodoro.break_duration,
+            "completed": completed,
+            "finished_mode": finished_mode,
+        }
+
+    def get_pomodoro_state(self):
+        return self._pomodoro_state()
+
+    def pomodoro_start(self):
+        self.pomodoro.start()
+        return self._pomodoro_state()
+
+    def pomodoro_pause(self):
+        self.pomodoro.pause()
+        return self._pomodoro_state()
+
+    def pomodoro_reset(self):
+        self.pomodoro.reset()
+        return self._pomodoro_state()
+
+    def pomodoro_change_mode(self):
+        self.pomodoro.change_mode()
+        return self._pomodoro_state()
+
+    def pomodoro_tick(self, task_id=None):
+        sisa = self.pomodoro.tick()
+        if sisa <= 0 and self.pomodoro.still_working:
+            finished_mode = self.pomodoro.mode
+            durasi = (
+                self.pomodoro.focus_duration
+                if finished_mode == "Focus"
+                else self.pomodoro.break_duration
+            )
+            target_id = task_id or "GENERAL"
+
+            # Catat ke riwayat sesi pomodoro.py
+            pomodoro.session_track(target_id, durasi, finished_mode)
+
+            # Jika sesi Focus selesai dan ada tugas terpilih, tambah aktual_menit di JSON
+            if finished_mode == "Focus" and task_id:
+                self.save_pomodoro_session(task_id, durasi)
+
+            # Otomatis pindah mode (Focus -> Break atau Break -> Focus)
+            self.pomodoro.change_mode()
+            return self._pomodoro_state(completed=True, finished_mode=finished_mode)
+
+        return self._pomodoro_state()
 
 
 

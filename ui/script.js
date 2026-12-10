@@ -8,7 +8,6 @@ let collapseTimer = null;
 // State Pomodoro (25 menit)
 const DEFAULT_FOCUS_SECONDS = 25 * 60;
 let remainingSeconds = DEFAULT_FOCUS_SECONDS;
-let pomodoroInterval = null;
 let isPomodoroRunning = false;
 
 // ==========================================
@@ -83,42 +82,81 @@ document.documentElement.addEventListener('mouseleave', () => {
 const timerDisplay = document.getElementById('timer');
 const btnStart = document.getElementById('btn-start');
 const btnReset = document.getElementById('btn-reset');
+const btnMode = document.getElementById('btn-mode');
+const modeBadge = document.getElementById('pomodoro-mode-badge');
+const taskSelect = document.getElementById('pomodoro-task-select');
 
-function updateTimerDisplay() {
-  timerDisplay.textContent = formatTime(remainingSeconds);
+let pomodoroInterval = null;
+
+function renderPomodoroState(state) {
+  if (!state) return;
+
+  timerDisplay.textContent = formatTime(state.second_left);
+
+  const isFocus = state.mode === 'Focus';
+  modeBadge.textContent = state.mode;
+  modeBadge.classList.toggle('focus', isFocus);
+  modeBadge.classList.toggle('break', !isFocus);
+  btnMode.textContent = isFocus ? '⇄ Break' : '⇄ Focus';
+
+  if (state.still_working) {
+    btnStart.textContent = 'Jeda';
+  } else {
+    const fullSec = (isFocus ? state.focus_duration : state.break_duration) * 60;
+    btnStart.textContent =
+      state.second_left < fullSec ? 'Lanjut' : isFocus ? 'Mulai Fokus' : 'Mulai Break';
+  }
 }
 
-btnStart.addEventListener('click', () => {
-  if (isPomodoroRunning) {
+function stopLocalTick() {
+  if (pomodoroInterval) {
     clearInterval(pomodoroInterval);
-    isPomodoroRunning = false;
-    btnStart.textContent = 'Lanjut';
-    return;
+    pomodoroInterval = null;
   }
+}
 
-  isPomodoroRunning = true;
-  btnStart.textContent = 'Jeda';
+function startLocalTick() {
+  stopLocalTick();
+  pomodoroInterval = setInterval(async () => {
+    if (!window.pywebview) return;
+    const selectedTaskId = taskSelect ? taskSelect.value : null;
+    const state = await window.pywebview.api.pomodoro_tick(selectedTaskId || null);
+    renderPomodoroState(state);
 
-  pomodoroInterval = setInterval(() => {
-    if (remainingSeconds > 0) {
-      remainingSeconds -= 1;
-      updateTimerDisplay();
-    } else {
-      clearInterval(pomodoroInterval);
-      isPomodoroRunning = false;
-      remainingSeconds = DEFAULT_FOCUS_SECONDS;
-      updateTimerDisplay();
-      btnStart.textContent = 'Mulai Fokus';
+    if (state.completed) {
+      stopLocalTick();
+      await loadPriorities(); // Perbarui tampilan progres/waktu tugas
     }
   }, 1000);
+}
+
+btnStart.addEventListener('click', async () => {
+  if (!window.pywebview) return;
+  const current = await window.pywebview.api.get_pomodoro_state();
+
+  if (current.still_working) {
+    const state = await window.pywebview.api.pomodoro_pause();
+    stopLocalTick();
+    renderPomodoroState(state);
+  } else {
+    const state = await window.pywebview.api.pomodoro_start();
+    renderPomodoroState(state);
+    startLocalTick();
+  }
 });
 
-btnReset.addEventListener('click', () => {
-  clearInterval(pomodoroInterval);
-  isPomodoroRunning = false;
-  remainingSeconds = DEFAULT_FOCUS_SECONDS;
-  updateTimerDisplay();
-  btnStart.textContent = 'Mulai Fokus';
+btnReset.addEventListener('click', async () => {
+  if (!window.pywebview) return;
+  stopLocalTick();
+  const state = await window.pywebview.api.pomodoro_reset();
+  renderPomodoroState(state);
+});
+
+btnMode.addEventListener('click', async () => {
+  if (!window.pywebview) return;
+  stopLocalTick();
+  const state = await window.pywebview.api.pomodoro_change_mode();
+  renderPomodoroState(state);
 });
 
 // ==========================================
@@ -367,7 +405,12 @@ document.getElementById('form-add-task').addEventListener('submit', async (e) =>
 // INISIALISASI PYWEBVIEW
 // ==========================================
 window.addEventListener('pywebviewready', async () => {
-  updateTimerDisplay();
+  const initialPomodoro = await window.pywebview.api.get_pomodoro_state();
+  renderPomodoroState(initialPomodoro);
+  if (initialPomodoro && initialPomodoro.still_working) {
+    startLocalTick();
+  }
+
   await loadPriorities();
   await updateMediaPlayer();
   setInterval(updateMediaPlayer, 1000);

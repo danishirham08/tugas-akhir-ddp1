@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="overlay-card">
-    <!-- Header Tetap (Selalu muncul di semua halaman) -->
+
     <header class="titlebar pywebview-drag-region">
       <span class="app-title" id="header-title">Focus Overlay</span>
       <div class="window-controls">
@@ -16,10 +16,18 @@
       </div>
     </header>
 
-    <!-- HALAMAN 1: DASHBOARD UTAMA -->
+    <!-- DASHBOARD UTAMA -->
     <div id="view-main" class="view-container">
       <!-- Widget Pomodoro -->
-      <section class="pomodoro-box">
+     <section class="pomodoro-box">
+        <div class="pomodoro-top">
+          <span id="pomodoro-mode-badge" class="mode-badge focus">Focus</span>
+          <select id="pomodoro-task-select" class="pomodoro-task-select" title="Tugas yang dikerjakan">
+            <option value="">Fokus Umum (Tanpa Tugas)</option>
+          </select>
+          <button id="btn-mode" class="btn-mode" title="Ganti Focus / Break">⇄ Break</button>
+        </div>
+
         <div class="timer-display" id="timer">25:00</div>
         <div class="timer-actions">
           <button id="btn-start" class="btn-primary">Mulai Fokus</button>
@@ -73,7 +81,7 @@
 
       <!-- Daftar Tugas -->
       <section class="task-section">
-        <h3 id="task-heading">PRIORITAS HARI INI</h3>
+        <h3 id="task-heading">TUGAS HARI INI</h3>
         <ul id="task-list" class="task-list"></ul>
       </section>
 

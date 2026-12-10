@@ -34,10 +34,10 @@ html, body {
 }
 
 .titlebar {
-    position: sticky;          /* Menjaga header tetap diam di atas saat di-scroll */
+    position: sticky;        
     top: 0;
     z-index: 10;
-    background-color: #14141b; /* Wajib solid agar konten di bawahnya tidak tembus */
+    background-color: #14141b; 
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -84,6 +84,54 @@ html, body {
     text-align: center;
 }
 
+.pomodoro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mode-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.mode-badge.focus {
+  background: rgba(185, 28, 28, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(185, 28, 28, 0.45);
+}
+
+.mode-badge.break {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.pomodoro-task-select {
+  flex: 1;
+  min-width: 0;
+  background: #121215;
+  color: #d1d5db;
+  border: 1px solid #2b2b33;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 0.72rem;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.pomodoro-task-select:focus {
+  border-color: #b91c1c;
+}
+
+
 .timer-display {
     font-size: 2.2rem;
     font-weight: 700;
@@ -114,6 +162,19 @@ button {
 .btn-secondary {
     background: rgba(255, 255, 255, 0.1);
     color: #e5e7eb;
+}
+
+.btn-mode {
+  background: #25252d;
+  color: #e5e7eb;
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.btn-mode:hover {
+  background: #32323d;
 }
 
 .task-section h3 {
@@ -224,7 +285,7 @@ button {
     border: 1px solid #2b2b33;
     border-radius: 12px;
     overflow: hidden;
-    flex-shrink: 0; /* Mencegah card gepeng saat daftar tugas penuh */
+    flex-shrink: 0; 
     transition: border-color 0.2s ease;
 }
 
@@ -394,6 +455,7 @@ button {
 .overlay-card.compact .toolbar,
 .overlay-card.compact .overlay-footer,
 .overlay-card.compact .timer-actions,
+.overlay-card.compact .pomodoro-top,
 .overlay-card.compact .progress-time {
   display: none !important;
 }
