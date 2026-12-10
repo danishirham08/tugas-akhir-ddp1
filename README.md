@@ -1,4 +1,4 @@
-# Blum ada namanya
+# KERJAIN⚡
 
 Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang dapat melayang di atas jendela aplikasi lain / *always-on-top*) untuk membantu mahasiswa memecah tugas besar menjadi subtugas terjadwal, menjaga fokus dengan teknik Pomodoro, melatih akurasi estimasi waktu pengerjaan, serta memantau kontribusi kerja kelompok secara transparan.
 
@@ -60,9 +60,9 @@ Aplikasi manajemen tugas kuliah berbasis **PyWebView** (*desktop overlay* yang d
 
 | Nama dan NPM | Peran | Modul / File |
 | :--- | :--- | :--- |
-| Chandra Budiman - 2606748093 | Data & Auto-Scheduler | `database.py`, `scheduler.py` |
+| Chandra Budiman - 2606748093 | Data | `database.py`|
 | Vyanoce N Sihaloho - 2606888585 | Time Tracker & Estimation Coach | `pomodoro.py`, `estimator.py` |
-| Danish Irham Aulia - 2606859042 | Group Mode, Media Player, Laporan & UI Utama | `group_report.py`, `app.py`, `ui/` |
+| Danish Irham Aulia - 2606859042 | Media Player, Compact Mode & UI Utama | `media_player.py`, `app.py`, `ui/` |
 
 ### Detail Tanggung Jawab
 
